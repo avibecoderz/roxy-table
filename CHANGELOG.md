@@ -5,6 +5,7 @@ All notable changes to the RoxyTable WordPress plugin will be documented in this
 ## [Unreleased]
 
 ### Fixed
+- **Excel Date Display**: Preserve spreadsheet cell formats during preview and import, and store date-formatted Excel serials as their displayed date instead of raw numbers (for example, `45607`).
 - **Table Parse Options Execution**: Enabled and fixed the full functional behavior of Section 2 ("Parse Options"):
   - **Remove empty rows**: Empty rows (blank or empty placeholder cells) are now filtered out dynamically across frontend table rendering, live admin preview, and AJAX queries, and purged from the database upon saving.
   - **Remove empty columns**: Automatically drops completely empty columns that lack content and have blank/default headers.

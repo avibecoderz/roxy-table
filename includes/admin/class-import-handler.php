@@ -285,7 +285,6 @@ class Import_Handler {
 		try {
 			$file_path = $data['file_path'];
 			$reader = IOFactory::createReaderForFile( $file_path );
-			$reader->setReadDataOnly( true );
 
 			$spreadsheet = $reader->load( $file_path );
 			$sheet = $spreadsheet->getSheet( $sheet_index );
@@ -301,7 +300,7 @@ class Import_Handler {
 
 			// Read headers (row 1)
 			for ( $col = 1; $col <= $highest_col_index; $col++ ) {
-				$val = $sheet->getCellByColumnAndRow( $col, 1 )->getValue();
+				$val = self::get_cell_value( $sheet->getCellByColumnAndRow( $col, 1 ) );
 				$headers[] = ( $val !== null ) ? sanitize_text_field( (string) $val ) : '';
 			}
 
@@ -315,7 +314,7 @@ class Import_Handler {
 					if ( isset( $merged_map[ $key ] ) ) {
 						$val = $merged_map[ $key ];
 					} else {
-						$raw = $sheet->getCellByColumnAndRow( $col, $row )->getValue();
+						$raw = self::get_cell_value( $sheet->getCellByColumnAndRow( $col, $row ) );
 						$val = ( $raw !== null ) ? sanitize_text_field( (string) $raw ) : '';
 					}
 					$row_cells[] = $val;
@@ -429,7 +428,6 @@ class Import_Handler {
 		try {
 			$file_path = $data['file_path'];
 			$reader    = IOFactory::createReaderForFile( $file_path );
-			$reader->setReadDataOnly( true );
 
 			$spreadsheet = $reader->load( $file_path );
 			$sheet       = $spreadsheet->getSheet( $sheet_index );
@@ -444,7 +442,7 @@ class Import_Handler {
 
 			if ( $opts['first_row_headers'] ) {
 				for ( $col = 1; $col <= $highest_col_index; $col++ ) {
-					$val       = $sheet->getCellByColumnAndRow( $col, 1 )->getValue();
+					$val       = self::get_cell_value( $sheet->getCellByColumnAndRow( $col, 1 ) );
 					$headers[] = ( $val !== null ) ? sanitize_text_field( (string) $val ) : '';
 				}
 				$start_row = 2;
@@ -464,7 +462,7 @@ class Import_Handler {
 					if ( isset( $merged_map[ $key ] ) ) {
 						$val = $merged_map[ $key ];
 					} else {
-						$raw = $sheet->getCellByColumnAndRow( $col, $row )->getValue();
+						$raw = self::get_cell_value( $sheet->getCellByColumnAndRow( $col, $row ) );
 						$val = ( $raw !== null ) ? sanitize_text_field( (string) $raw ) : '';
 					}
 					$row_cells[] = $val;
@@ -532,5 +530,19 @@ class Import_Handler {
 		} catch ( \Exception $e ) {
 			return sprintf( __( 'Error reading spreadsheet: %s', 'roxytable' ), $e->getMessage() );
 		}
+	}
+
+	/**
+	 * Return spreadsheet dates in their displayed format while preserving other values.
+	 *
+	 * @param \PhpOffice\PhpSpreadsheet\Cell\Cell $cell Spreadsheet cell.
+	 * @return string Cell value.
+	 */
+	private static function get_cell_value( \PhpOffice\PhpSpreadsheet\Cell\Cell $cell ) : string {
+		if ( \PhpOffice\PhpSpreadsheet\Shared\Date::isDateTime( $cell ) ) {
+			return $cell->getFormattedValue();
+		}
+
+		return (string) $cell->getValue();
 	}
 }
