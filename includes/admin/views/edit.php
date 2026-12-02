@@ -51,6 +51,7 @@ $rows_per_page     = 0 === $rows_per_page ? 0 : min( 500, max( 5, $rows_per_page
 $watermark_url     = isset( $table_settings['watermark_url'] ) ? (string) $table_settings['watermark_url'] : '';
 $watermark_opacity = isset( $table_settings['watermark_opacity'] ) ? floatval( $table_settings['watermark_opacity'] ) : 0.15;
 $watermark_size    = isset( $table_settings['watermark_size'] ) ? sanitize_key( $table_settings['watermark_size'] ) : 'contain';
+$watermark_repeat  = isset( $table_settings['watermark_repeat'] ) ? sanitize_key( $table_settings['watermark_repeat'] ) : 'no-repeat';
 $custom_css        = isset( $table_settings['custom_css'] ) ? (string) $table_settings['custom_css'] : '';
 $custom_js         = isset( $table_settings['custom_js'] ) ? (string) $table_settings['custom_js'] : '';
 $custom_js_enabled = isset( $table_settings['custom_js_enabled'] ) ? ! empty( $table_settings['custom_js_enabled'] ) : true;
@@ -344,6 +345,18 @@ $saved_filter_columns = isset( $table_settings['filter_columns'] ) && is_array( 
 										</div>
 									</div>
 
+									<div class="rt-watermark-control-group" style="margin-top:14px;">
+										<label class="rt-label" for="rt-watermark-repeat">
+											<?php esc_html_e( 'Watermark Repeat', 'roxytable' ); ?>
+										</label>
+										<div style="max-width:320px;margin-top:4px;">
+											<select id="rt-watermark-repeat" name="rt_watermark_repeat" class="rt-field">
+												<option value="no-repeat" <?php selected( 'no-repeat', $watermark_repeat ); ?>><?php esc_html_e( 'Non-repeat', 'roxytable' ); ?></option>
+												<option value="repeat" <?php selected( 'repeat', $watermark_repeat ); ?>><?php esc_html_e( 'Repeat', 'roxytable' ); ?></option>
+											</select>
+										</div>
+									</div>
+
 									<!-- Live Mini Table Simulator -->
 									<div class="rt-watermark-simulator-wrap">
 										<div class="rt-watermark-simulator-head">
@@ -351,7 +364,7 @@ $saved_filter_columns = isset( $table_settings['filter_columns'] ) && is_array( 
 											<span class="rt-sim-hint"><?php esc_html_e( 'Real-time preview over table rows', 'roxytable' ); ?></span>
 										</div>
 										<div class="rt-sim-table-card">
-											<div id="rt-watermark-sim-overlay" class="rt-watermark-sim-overlay" style="<?php echo $watermark_url ? 'background-image:url(\'' . esc_url( $watermark_url ) . '\');opacity:' . esc_attr( (string) $watermark_opacity ) . ';' : 'display:none;'; ?>"></div>
+											<div id="rt-watermark-sim-overlay" class="rt-watermark-sim-overlay" style="<?php echo $watermark_url ? 'background-image:url(\'' . esc_url( $watermark_url ) . '\');opacity:' . esc_attr( (string) $watermark_opacity ) . ';background-repeat:' . esc_attr( 'repeat' === $watermark_repeat ? 'repeat' : 'no-repeat' ) . ';' : 'display:none;'; ?>"></div>
 											<div class="rt-sim-table-content">
 												<div class="rt-sim-row rt-sim-head-row">
 													<div class="rt-sim-col" style="width:20%;"><span>S/N</span></div>

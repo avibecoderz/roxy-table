@@ -1581,6 +1581,7 @@ function initWatermarkControls() {
 	const opacityRange = document.getElementById( 'rt-watermark-opacity-range' );
 	const opacityVal   = document.getElementById( 'rt-watermark-opacity-val' );
 	const sizeSelect   = document.getElementById( 'rt-watermark-size' );
+	const repeatSelect = document.getElementById( 'rt-watermark-repeat' );
 	const statusBadge  = document.getElementById( 'rt-watermark-status-badge' );
 	const statusText   = document.getElementById( 'rt-watermark-status-text' );
 	const simOverlay   = document.getElementById( 'rt-watermark-sim-overlay' );
@@ -1598,6 +1599,11 @@ function initWatermarkControls() {
 		if ( ! simOverlay || ! sizeSelect ) return;
 		const val = sizeSelect.value;
 		simOverlay.style.backgroundSize = sizeMap[ val ] || 'min(120px, 45%)';
+	}
+
+	function syncSimulatorRepeat() {
+		if ( ! simOverlay || ! repeatSelect ) return;
+		simOverlay.style.backgroundRepeat = ( repeatSelect.value === 'repeat' ) ? 'repeat' : 'no-repeat';
 	}
 
 	function syncPresets( currentVal ) {
@@ -1640,6 +1646,11 @@ function initWatermarkControls() {
 	if ( sizeSelect ) {
 		syncSimulatorSize();
 		sizeSelect.addEventListener( 'change', syncSimulatorSize );
+	}
+
+	if ( repeatSelect ) {
+		syncSimulatorRepeat();
+		repeatSelect.addEventListener( 'change', syncSimulatorRepeat );
 	}
 
 	// Click on preview box to trigger media picker
@@ -1691,6 +1702,7 @@ function initWatermarkControls() {
 						simOverlay.style.display = 'block';
 						simOverlay.style.opacity = opacityRange ? opacityRange.value : '0.15';
 						syncSimulatorSize();
+						syncSimulatorRepeat();
 					}
 
 					if ( statusBadge ) {

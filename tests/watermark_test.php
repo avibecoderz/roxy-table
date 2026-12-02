@@ -44,6 +44,10 @@ assert_test(
 	strpos( $frontend_php, "\$watermark_url     = ! empty( \$settings['watermark_url'] )" ) !== false
 );
 assert_test(
+	'class-frontend.php extracts watermark_repeat from settings',
+	strpos( $frontend_php, "\$watermark_repeat  = ! empty( \$settings['watermark_repeat'] )" ) !== false
+);
+assert_test(
 	'class-frontend.php adds rt-has-watermark class to embed',
 	strpos( $frontend_php, "\$watermark_class = \$watermark_url ? ' rt-has-watermark' : '';" ) !== false
 );
@@ -57,6 +61,10 @@ $preview_php = file_get_contents( ROXYTABLE_PATH . 'includes/admin/views/preview
 assert_test(
 	'preview.php extracts watermark_url from settings',
 	strpos( $preview_php, "\$watermark_url     = ! empty( \$settings['watermark_url'] )" ) !== false
+);
+assert_test(
+	'preview.php extracts watermark_repeat from settings',
+	strpos( $preview_php, "\$watermark_repeat  = ! empty( \$settings['watermark_repeat'] )" ) !== false
 );
 assert_test(
 	'preview.php renders .rt-watermark-overlay',
@@ -85,12 +93,20 @@ assert_test(
 	'edit.php contains Watermark size dropdown',
 	strpos( $edit_php, 'id="rt-watermark-size"' ) !== false
 );
+assert_test(
+	'edit.php contains Watermark repeat dropdown',
+	strpos( $edit_php, 'id="rt-watermark-repeat"' ) !== false
+);
 
 // 5. Verify admin.js Media Uploader integration
 $admin_js = file_get_contents( ROXYTABLE_PATH . 'assets/js/admin.js' );
 assert_test(
 	'admin.js defines initWatermarkControls',
 	strpos( $admin_js, 'function initWatermarkControls()' ) !== false
+);
+assert_test(
+	'admin.js binds watermark repeat control',
+	strpos( $admin_js, "document.getElementById( 'rt-watermark-repeat' )" ) !== false
 );
 assert_test(
 	'admin.js attaches WordPress Media Library to watermark picker',
@@ -110,6 +126,10 @@ assert_test(
 assert_test(
 	'class-admin-menu.php saves watermark_size',
 	strpos( $menu_php, "\$settings_partial['watermark_size']" ) !== false
+);
+assert_test(
+	'class-admin-menu.php saves watermark_repeat',
+	strpos( $menu_php, "\$settings_partial['watermark_repeat']" ) !== false
 );
 
 if ( $failures === 0 ) {

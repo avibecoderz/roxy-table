@@ -339,6 +339,11 @@ class Admin_Menu {
 					$size          = sanitize_key( (string) $_POST['rt_watermark_size'] );
 					$settings_partial['watermark_size'] = in_array( $size, $allowed_sizes, true ) ? $size : 'contain';
 				}
+				if ( isset( $_POST['rt_watermark_repeat'] ) ) {
+					$allowed_repeats = [ 'no-repeat', 'repeat' ];
+					$repeat          = sanitize_key( (string) $_POST['rt_watermark_repeat'] );
+					$settings_partial['watermark_repeat'] = in_array( $repeat, $allowed_repeats, true ) ? $repeat : 'no-repeat';
+				}
 				$settings_partial['server_side'] = ! empty( $_POST['rt_server_side'] );
 			}
 
@@ -451,6 +456,7 @@ class Admin_Menu {
 			'watermark_url'     => isset( $_POST['rt_watermark_url'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['rt_watermark_url'] ) ) ) : '',
 			'watermark_opacity' => isset( $_POST['rt_watermark_opacity'] ) ? min( 1.0, max( 0.01, floatval( $_POST['rt_watermark_opacity'] ) ) ) : 0.15,
 			'watermark_size'    => isset( $_POST['rt_watermark_size'] ) ? sanitize_key( (string) $_POST['rt_watermark_size'] ) : 'contain',
+			'watermark_repeat'  => isset( $_POST['rt_watermark_repeat'] ) && in_array( sanitize_key( (string) $_POST['rt_watermark_repeat'] ), [ 'no-repeat', 'repeat' ], true ) ? sanitize_key( (string) $_POST['rt_watermark_repeat'] ) : 'no-repeat',
 			'server_side'       => $server_side,
 			'sheets'            => is_array( $worksheets ) ? $worksheets : [],
 			'parse_options'     => $parse_options,
@@ -1167,6 +1173,11 @@ class Admin_Menu {
 				$allowed_sizes = [ 'contain', 'small', 'medium', 'large', 'cover' ];
 				$size          = sanitize_key( (string) $source['rt_watermark_size'] );
 				$settings_partial['watermark_size'] = in_array( $size, $allowed_sizes, true ) ? $size : 'contain';
+			}
+			if ( isset( $source['rt_watermark_repeat'] ) ) {
+				$allowed_repeats = [ 'no-repeat', 'repeat' ];
+				$repeat          = sanitize_key( (string) $source['rt_watermark_repeat'] );
+				$settings_partial['watermark_repeat'] = in_array( $repeat, $allowed_repeats, true ) ? $repeat : 'no-repeat';
 			}
 			$settings_partial['server_side'] = ! empty( $source['rt_server_side'] );
 		}

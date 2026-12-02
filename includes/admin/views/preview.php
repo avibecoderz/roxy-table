@@ -49,6 +49,8 @@ $sheets         = isset( $settings['sheets'] ) && is_array( $settings['sheets'] 
 $watermark_url     = ! empty( $settings['watermark_url'] ) ? esc_url_raw( (string) $settings['watermark_url'] ) : '';
 $watermark_opacity = isset( $settings['watermark_opacity'] ) ? floatval( $settings['watermark_opacity'] ) : 0.15;
 $watermark_size    = ! empty( $settings['watermark_size'] ) ? sanitize_key( (string) $settings['watermark_size'] ) : 'contain';
+$watermark_repeat  = ! empty( $settings['watermark_repeat'] ) ? sanitize_key( (string) $settings['watermark_repeat'] ) : 'no-repeat';
+$repeat_css        = ( 'repeat' === $watermark_repeat ) ? 'repeat' : 'no-repeat';
 
 $size_css = 'min(420px, 60%)';
 if ( 'small' === $watermark_size ) {
@@ -95,7 +97,7 @@ if ( ( ! isset( $settings['custom_js_enabled'] ) || ! empty( $settings['custom_j
 		style="padding:12px 16px 16px;">
 
 		<?php if ( $watermark_url ) : ?>
-			<div class="rt-watermark-overlay" style="background-image:url('<?php echo esc_url( $watermark_url ); ?>');opacity:<?php echo esc_attr( (string) $watermark_opacity ); ?>;background-size:<?php echo esc_attr( $size_css ); ?>;" aria-hidden="true"></div>
+			<div class="rt-watermark-overlay" style="background-image:url('<?php echo esc_url( $watermark_url ); ?>');opacity:<?php echo esc_attr( (string) $watermark_opacity ); ?>;background-size:<?php echo esc_attr( $size_css ); ?>;background-repeat:<?php echo esc_attr( $repeat_css ); ?>;" aria-hidden="true"></div>
 		<?php endif; ?>
 
 		<?php

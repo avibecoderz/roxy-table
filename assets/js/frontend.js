@@ -1,7 +1,7 @@
-(function(){
+(function () {
     'use strict';
 
-    function textOf(node){ return (node && node.textContent || '').trim(); }
+    function textOf(node) { return (node && node.textContent || '').trim(); }
 
     /**
      * Normalise a cell value for group detection.
@@ -12,7 +12,7 @@
      * @param {*} value Raw cell text.
      * @return {string} Trimmed value, or '' for a continuation cell.
      */
-    function normalizeGroupValue(value){
+    function normalizeGroupValue(value) {
         var clean = String(value === null || value === undefined ? '' : value).trim();
         return (clean === '#rowspan#' || clean === '#colspan#') ? '' : clean;
     }
@@ -32,11 +32,11 @@
      * @param {Array<string>} values Column values in original document order.
      * @return {Array<string>} Group key for every position in values.
      */
-    function buildGroupKeys(values){
+    function buildGroupKeys(values) {
         var keys = [];
         var current = '';
         if (!values || typeof values.length !== 'number') return keys;
-        for (var i = 0; i < values.length; i++){
+        for (var i = 0; i < values.length; i++) {
             var value = normalizeGroupValue(values[i]);
             if (value !== '') current = value;
             keys.push(current);
@@ -51,8 +51,8 @@
      * @param {number}                     colIndex Zero-based column index.
      * @return {Array<string>} Cell text per row ('' when the cell is missing).
      */
-    function columnValues(rows, colIndex){
-        return rows.map(function(tr){
+    function columnValues(rows, colIndex) {
+        return rows.map(function (tr) {
             return (tr && tr.children && tr.children[colIndex]) ? textOf(tr.children[colIndex]) : '';
         });
     }
@@ -64,25 +64,25 @@
         window.RoxyTable.normalizeGroupValue = normalizeGroupValue;
     }
 
-    function tableToData(table){
+    function tableToData(table) {
         var headers = Array.from(table.querySelectorAll('thead th')).map(textOf);
-        var rows = Array.from(table.querySelectorAll('tbody tr')).map(function(tr){
-            return Array.from(tr.children).map(function(td){ return textOf(td); });
+        var rows = Array.from(table.querySelectorAll('tbody tr')).map(function (tr) {
+            return Array.from(tr.children).map(function (td) { return textOf(td); });
         });
         return { headers: headers, rows: rows };
     }
 
-    function createControl(tag, attrs){
+    function createControl(tag, attrs) {
         var el = document.createElement(tag);
-        for(var k in attrs) if(attrs.hasOwnProperty(k)) el.setAttribute(k, attrs[k]);
+        for (var k in attrs) if (attrs.hasOwnProperty(k)) el.setAttribute(k, attrs[k]);
         return el;
     }
 
-    function downloadCSV(filename, headers, rows){
-        var cols = headers.map(function(h){ return '"' + ((''+h).replace(/"/g,'""')) + '"'; }).join(',');
+    function downloadCSV(filename, headers, rows) {
+        var cols = headers.map(function (h) { return '"' + (('' + h).replace(/"/g, '""')) + '"'; }).join(',');
         var lines = [cols];
-        rows.forEach(function(r){
-            lines.push(r.map(function(c){ return '"' + ((''+c).replace(/"/g,'""')) + '"'; }).join(','));
+        rows.forEach(function (r) {
+            lines.push(r.map(function (c) { return '"' + (('' + c).replace(/"/g, '""')) + '"'; }).join(','));
         });
         var csv = lines.join('\n');
         var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -93,26 +93,26 @@
         URL.revokeObjectURL(url);
     }
 
-    function isSerialCol(name){
+    function isSerialCol(name) {
         if (!name) return false;
         var clean = String(name).trim().toLowerCase();
         return clean === '#' || clean === 's/n' || clean === 'sn' || clean === 's.n.' || clean === 's.n' || clean === 'serial' || clean === 'serial no' || clean === 'serial number' || clean === 'no.' || clean === 'no' || clean === 'index' || clean === 'sl' || clean === 'sl.no' || clean === 'sl. no.';
     }
 
-    function isWordPressAdmin(){
+    function isWordPressAdmin() {
         if (window.roxyTableData && window.roxyTableData.is_admin) return true;
         if (typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('wp-admin')) return true;
         if (typeof window !== 'undefined' && window.location && typeof window.location.pathname === 'string' && window.location.pathname.indexOf('/wp-admin/') !== -1) return true;
         return false;
     }
 
-    function createSafeMutationObserverClass(){
+    function createSafeMutationObserverClass() {
         var NativeObserver = typeof window !== 'undefined' ? window.MutationObserver : undefined;
         if (!NativeObserver) return undefined;
-        return function SafeMutationObserver(callback){
+        return function SafeMutationObserver(callback) {
             var isExecuting = false;
             var targets = [];
-            var instance = new NativeObserver(function(mutations, obs){
+            var instance = new NativeObserver(function (mutations, obs) {
                 if (isExecuting) return;
                 isExecuting = true;
                 try {
@@ -124,16 +124,16 @@
                     for (var i = 0; i < targets.length; i++) {
                         try {
                             origObserve.call(obs, targets[i].target, targets[i].options);
-                        } catch (e) {}
+                        } catch (e) { }
                     }
-                    Promise.resolve().then(function(){
+                    Promise.resolve().then(function () {
                         isExecuting = false;
                     });
                 }
             });
             var origObserve = instance.observe;
             var origDisconnect = instance.disconnect;
-            instance.observe = function(target, options){
+            instance.observe = function (target, options) {
                 if (target) {
                     var exists = false;
                     for (var i = 0; i < targets.length; i++) {
@@ -149,14 +149,14 @@
                 }
                 return origObserve.call(instance, target, options);
             };
-            instance.disconnect = function(){
+            instance.disconnect = function () {
                 return origDisconnect.call(instance);
             };
             return instance;
         };
     }
 
-    function executeCustomJs(embed, table, tableId, settings){
+    function executeCustomJs(embed, table, tableId, settings) {
         // Allow execution on frontend pages and on the dedicated table preview (#roxytable-preview-table).
         if (isWordPressAdmin() && (!table || table.id !== 'roxytable-preview-table')) return;
         if (!settings) return;
@@ -183,7 +183,7 @@
                 window.MutationObserver = SafeMO;
             }
             if (document.readyState !== 'loading') {
-                document.addEventListener = function(type, listener, options){
+                document.addEventListener = function (type, listener, options) {
                     if (type === 'DOMContentLoaded' && typeof listener === 'function') {
                         try { listener.call(document, new Event('DOMContentLoaded')); } catch (e) { console.error(e); }
                         return;
@@ -192,7 +192,7 @@
                 };
             }
             if (document.readyState === 'complete') {
-                window.addEventListener = function(type, listener, options){
+                window.addEventListener = function (type, listener, options) {
                     if (type === 'load' && typeof listener === 'function') {
                         try { listener.call(window, new Event('load')); } catch (e) { console.error(e); }
                         return;
@@ -224,7 +224,7 @@
         }
     }
 
-    function enhanceTable(container, table){
+    function enhanceTable(container, table) {
         if (table.getAttribute('data-rt-enhanced')) return;
         table.setAttribute('data-rt-enhanced', '1');
 
@@ -232,15 +232,15 @@
         var tableId = parseInt(embed.getAttribute('data-table-id') || '0', 10);
         var totalRowsCount = parseInt(embed.getAttribute('data-total-rows') || '0', 10);
         var nonce = embed.getAttribute('data-nonce') || (window.roxyTableData && window.roxyTableData.nonce) || '';
-        
-        var stats = [];
-        try { stats = JSON.parse(embed.getAttribute('data-stats') || '[]'); } catch(e){}
-        var sheets = [];
-        try { sheets = JSON.parse(embed.getAttribute('data-sheets') || '[]'); } catch(e){}
-        var settings = {};
-        try { settings = JSON.parse(embed.getAttribute('data-settings') || '{}'); } catch(e){}
 
-        function featureEnabled(key, defaultValue){
+        var stats = [];
+        try { stats = JSON.parse(embed.getAttribute('data-stats') || '[]'); } catch (e) { }
+        var sheets = [];
+        try { sheets = JSON.parse(embed.getAttribute('data-sheets') || '[]'); } catch (e) { }
+        var settings = {};
+        try { settings = JSON.parse(embed.getAttribute('data-settings') || '{}'); } catch (e) { }
+
+        function featureEnabled(key, defaultValue) {
             if (!Object.prototype.hasOwnProperty.call(settings, key)) return defaultValue;
             return settings[key] !== false && settings[key] !== 0 && settings[key] !== '0';
         }
@@ -263,14 +263,14 @@
 
         // Auto-compute stats if not supplied
         if (!stats || !stats.length) {
-            stats = data.headers.map(function(h, idx){
+            stats = data.headers.map(function (h, idx) {
                 var colValues = new Set();
                 var numValues = [];
-                Array.from(table.querySelectorAll('tbody tr')).forEach(function(tr){
+                Array.from(table.querySelectorAll('tbody tr')).forEach(function (tr) {
                     var td = tr.children[idx];
-                    if (td){
+                    if (td) {
                         var txt = textOf(td);
-                        if (txt !== ''){
+                        if (txt !== '') {
                             colValues.add(txt);
                             var cleanNum = parseFloat(txt.replace(/[^0-9.-]/g, ''));
                             if (!isNaN(cleanNum)) numValues.push(cleanNum);
@@ -292,7 +292,7 @@
         }
 
         if (sortingEnabled) {
-            Array.from(table.querySelectorAll('thead th')).forEach(function(th){
+            Array.from(table.querySelectorAll('thead th')).forEach(function (th) {
                 if (!th.querySelector('.rt-sort-icon')) {
                     var sortSpan = document.createElement('span');
                     sortSpan.className = 'rt-sort-icon';
@@ -315,33 +315,33 @@
         // Categorical Filter Selects (Left side: e.g. Year ▾, Country ▾)
         var catSelects = [];
         var filterColumnsConfigured = Array.isArray(settings.filter_columns);
-        var selectedFilterColumns = filterColumnsConfigured ? settings.filter_columns.map(function(index){ return parseInt(index, 10); }) : [];
+        var selectedFilterColumns = filterColumnsConfigured ? settings.filter_columns.map(function (index) { return parseInt(index, 10); }) : [];
         if (tableFilteringEnabled) {
             var filterStats = {};
-            stats.forEach(function(st){ filterStats[parseInt(st.index, 10)] = st; });
+            stats.forEach(function (st) { filterStats[parseInt(st.index, 10)] = st; });
 
-            var columnCategories = data.headers.map(function(_, colIndex){
+            var columnCategories = data.headers.map(function (_, colIndex) {
                 var st = filterStats[colIndex];
                 var fromDom = Array.from(new Set(
-                    data.rows.map(function(row){ return normalizeGroupValue(row[colIndex]); })
-                        .filter(function(value){ return value !== ''; })
-                )).sort(function(a, b){
+                    data.rows.map(function (row) { return normalizeGroupValue(row[colIndex]); })
+                        .filter(function (value) { return value !== ''; })
+                )).sort(function (a, b) {
                     return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
                 });
                 if (filterColumnsConfigured || !st || !Array.isArray(st.categories) || !st.categories.length) {
                     return fromDom;
                 }
-                return st.categories.map(normalizeGroupValue).filter(function(v){ return v !== ''; });
+                return st.categories.map(normalizeGroupValue).filter(function (v) { return v !== ''; });
             });
 
             var columnsToFilter = filterColumnsConfigured
                 ? selectedFilterColumns
-                : data.headers.map(function(_, idx){ return idx; }).filter(function(colIndex){
+                : data.headers.map(function (_, idx) { return idx; }).filter(function (colIndex) {
                     var cats = columnCategories[colIndex] || [];
                     return cats.length > 1 && cats.length <= 300;
                 });
 
-            columnsToFilter.forEach(function(colIndex){
+            columnsToFilter.forEach(function (colIndex) {
                 if (colIndex < 0 || colIndex >= data.headers.length) return;
                 var st = filterStats[colIndex] || { index: colIndex, name: data.headers[colIndex] };
                 var categories = columnCategories[colIndex] || [];
@@ -352,14 +352,14 @@
                 def.textContent = st.name || data.headers[colIndex];
                 sel.appendChild(def);
 
-                categories.forEach(function(cVal){
+                categories.forEach(function (cVal) {
                     var opt = document.createElement('option');
                     opt.value = cVal;
                     opt.textContent = cVal;
                     sel.appendChild(opt);
                 });
 
-                sel.addEventListener('change', function(){ triggerFilter(); });
+                sel.addEventListener('change', function () { triggerFilter(); });
                 toolbarLeft.appendChild(sel);
                 catSelects.push(sel);
             });
@@ -391,7 +391,7 @@
         var resetBtn = createControl('button', { type: 'button' });
         resetBtn.textContent = (window.roxyTableData && window.roxyTableData.i18n.reset) || 'Reset';
         resetBtn.className = 'roxytable-btn roxytable-btn-secondary';
-        resetBtn.addEventListener('click', function(){ resetAllFilters(); });
+        resetBtn.addEventListener('click', function () { resetAllFilters(); });
         if (searchEnabled || tableFilteringEnabled || sheetFilteringEnabled) toolbarRight.appendChild(resetBtn);
 
         var visibilityPanel = null;
@@ -404,17 +404,17 @@
             visibilityPanel = document.createElement('div');
             visibilityPanel.className = 'rt-column-visibility';
             visibilityPanel.style.display = 'none';
-            data.headers.forEach(function(header, idx){
+            data.headers.forEach(function (header, idx) {
                 var label = document.createElement('label');
                 var checkbox = createControl('input', { type: 'checkbox', checked: 'checked' });
                 checkbox.checked = true;
-                checkbox.addEventListener('change', function(){ applyColumnVisibility(); });
+                checkbox.addEventListener('change', function () { applyColumnVisibility(); });
                 label.appendChild(checkbox);
                 label.appendChild(document.createTextNode(' ' + header));
                 visibilityPanel.appendChild(label);
                 visibilityChecks[idx] = checkbox;
             });
-            visibilityBtn.addEventListener('click', function(){
+            visibilityBtn.addEventListener('click', function () {
                 var isOpen = visibilityPanel.style.display !== 'none';
                 visibilityPanel.style.display = isOpen ? 'none' : 'flex';
                 visibilityBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
@@ -443,7 +443,7 @@
         var matchSelect = createControl('select', {});
         matchSelect.innerHTML = '<option value="and">Match ALL conditions (AND)</option><option value="or">Match ANY condition (OR)</option>';
         matchSelect.style.padding = '4px 8px'; matchSelect.style.fontSize = '0.8125rem';
-        matchSelect.addEventListener('change', function(){ triggerFilter(); });
+        matchSelect.addEventListener('change', function () { triggerFilter(); });
         ruleHeader.appendChild(matchSelect);
         ruleCard.appendChild(ruleHeader);
 
@@ -455,10 +455,10 @@
         addRuleBtn.textContent = '+ Add Condition Rule';
         addRuleBtn.className = 'roxytable-btn roxytable-btn-secondary';
         addRuleBtn.style.marginTop = '8px';
-        addRuleBtn.addEventListener('click', function(){ addRuleRow(); });
+        addRuleBtn.addEventListener('click', function () { addRuleRow(); });
         ruleCard.appendChild(addRuleBtn);
 
-        if (sheetFilteringEnabled) ruleToggleBtn.addEventListener('click', function(){
+        if (sheetFilteringEnabled) ruleToggleBtn.addEventListener('click', function () {
             ruleCard.style.display = ruleCard.style.display === 'none' ? 'block' : 'none';
         });
 
@@ -497,7 +497,7 @@
          * @param {number} colIndex Zero-based column index.
          * @return {Array<string>} Group key per row in allRows.
          */
-        function getGroupKeys(colIndex){
+        function getGroupKeys(colIndex) {
             if (!Object.prototype.hasOwnProperty.call(groupKeyCache, colIndex)) {
                 groupKeyCache[colIndex] = buildGroupKeys(columnValues(allRows, colIndex));
             }
@@ -507,7 +507,7 @@
         /**
          * Discard cached group keys. Call whenever allRows is replaced.
          */
-        function resetGroupKeys(){
+        function resetGroupKeys() {
             groupKeyCache = {};
         }
 
@@ -519,10 +519,10 @@
          *
          * @return {Array<{col: number, value: string, keys: Array<string>}>} Active filters.
          */
-        function getActiveCategoricalFilters(){
+        function getActiveCategoricalFilters() {
             var active = [];
             if (!tableFilteringEnabled) return active;
-            catSelects.forEach(function(s){
+            catSelects.forEach(function (s) {
                 var value = normalizeGroupValue(s.value);
                 var colI = parseInt(s.dataset.col, 10);
                 if (value === '' || isNaN(colI) || colI < 0) return;
@@ -539,7 +539,7 @@
          *
          * @return {HTMLTableRowElement} Placeholder row.
          */
-        function buildEmptyStateRow(){
+        function buildEmptyStateRow() {
             var tr = document.createElement('tr');
             tr.className = 'rt-no-results';
             var td = document.createElement('td');
@@ -552,12 +552,12 @@
             return tr;
         }
 
-        function addRuleRow(){
+        function addRuleRow() {
             var rowDiv = document.createElement('div');
             rowDiv.className = 'rt-rule-row';
 
             var colSel = createControl('select', {});
-            data.headers.forEach(function(h, idx){
+            data.headers.forEach(function (h, idx) {
                 var opt = document.createElement('option'); opt.value = idx; opt.textContent = h;
                 colSel.appendChild(opt);
             });
@@ -578,7 +578,7 @@
                 { v: 'is_empty', t: 'Is Empty' },
                 { v: 'is_not_empty', t: 'Is Not Empty' }
             ];
-            ops.forEach(function(op){
+            ops.forEach(function (op) {
                 var o = document.createElement('option'); o.value = op.v; o.textContent = op.t;
                 opSel.appendChild(o);
             });
@@ -586,20 +586,20 @@
             var valInput = createControl('input', { type: 'text', placeholder: 'Value...' });
             var valInput2 = createControl('input', { type: 'text', placeholder: 'Max Value...', style: 'display:none;' });
 
-            opSel.addEventListener('change', function(){
+            opSel.addEventListener('change', function () {
                 valInput2.style.display = opSel.value === 'between' ? 'inline-block' : 'none';
                 valInput.style.display = (opSel.value === 'is_empty' || opSel.value === 'is_not_empty') ? 'none' : 'inline-block';
                 triggerFilter();
             });
 
-            valInput.addEventListener('input', function(){ triggerFilter(); });
-            valInput2.addEventListener('input', function(){ triggerFilter(); });
-            colSel.addEventListener('change', function(){ triggerFilter(); });
+            valInput.addEventListener('input', function () { triggerFilter(); });
+            valInput2.addEventListener('input', function () { triggerFilter(); });
+            colSel.addEventListener('change', function () { triggerFilter(); });
 
             var removeBtn = createControl('button', { type: 'button' });
             removeBtn.textContent = '×';
             removeBtn.className = 'rt-rule-remove-btn';
-            removeBtn.addEventListener('click', function(){
+            removeBtn.addEventListener('click', function () {
                 rowDiv.remove();
                 triggerFilter();
             });
@@ -613,12 +613,12 @@
             triggerFilter();
         }
 
-        function getActiveSheetRules(){
+        function getActiveSheetRules() {
             var rules = [];
-            Array.from(ruleRowsContainer.querySelectorAll('.rt-rule-row')).forEach(function(row){
+            Array.from(ruleRowsContainer.querySelectorAll('.rt-rule-row')).forEach(function (row) {
                 var selects = row.querySelectorAll('select');
                 var inputs = row.querySelectorAll('input');
-                if (selects.length >= 2){
+                if (selects.length >= 2) {
                     rules.push({
                         col: parseInt(selects[0].value, 10),
                         op: selects[1].value,
@@ -631,31 +631,31 @@
         }
 
         var filterTimeout = null;
-        function triggerFilter(){
+        function triggerFilter() {
             clearTimeout(filterTimeout);
-            filterTimeout = setTimeout(function(){
+            filterTimeout = setTimeout(function () {
                 applyFilters();
             }, 100);
         }
 
-        function updateActiveFilterBadges(){
+        function updateActiveFilterBadges() {
             activeBar.innerHTML = '';
             var activeCount = 0;
 
             if (searchEnabled && search.value.trim() !== '') {
                 activeCount++;
-                var badge = createFilterBadge('Search: ' + search.value.trim(), function(){
+                var badge = createFilterBadge('Search: ' + search.value.trim(), function () {
                     search.value = '';
                     triggerFilter();
                 });
                 activeBar.appendChild(badge);
             }
 
-            catSelects.forEach(function(s){
+            catSelects.forEach(function (s) {
                 if (s.value !== '') {
                     activeCount++;
                     var colName = data.headers[parseInt(s.dataset.col, 10)] || 'Col';
-                    var badge = createFilterBadge(colName + ': ' + s.value, function(){
+                    var badge = createFilterBadge(colName + ': ' + s.value, function () {
                         s.value = '';
                         triggerFilter();
                     });
@@ -666,7 +666,7 @@
             var rules = sheetFilteringEnabled ? getActiveSheetRules() : [];
             if (rules.length > 0) {
                 activeCount++;
-                var badge = createFilterBadge('Sheet Rules (' + rules.length + ')', function(){
+                var badge = createFilterBadge('Sheet Rules (' + rules.length + ')', function () {
                     ruleRowsContainer.innerHTML = '';
                     triggerFilter();
                 });
@@ -676,7 +676,7 @@
             activeBar.style.display = activeCount > 0 ? 'flex' : 'none';
         }
 
-        function createFilterBadge(text, onRemove){
+        function createFilterBadge(text, onRemove) {
             var el = document.createElement('span');
             el.className = 'rt-filter-badge';
             el.textContent = text + ' ';
@@ -688,9 +688,9 @@
             return el;
         }
 
-        function resetAllFilters(){
+        function resetAllFilters() {
             search.value = '';
-            catSelects.forEach(function(s){ s.value = ''; });
+            catSelects.forEach(function (s) { s.value = ''; });
             ruleRowsContainer.innerHTML = '';
             currentPage = 1;
             applyFilters();
@@ -698,7 +698,7 @@
 
         var isAjaxMode = (totalRowsCount > 1000) || (settings.server_side === true);
 
-        function applyFilters(){
+        function applyFilters() {
             updateActiveFilterBadges();
 
             if (isAjaxMode && window.roxyTableData && window.roxyTableData.ajax_url) {
@@ -708,14 +708,14 @@
             }
         }
 
-        function applyClientFilters(){
+        function applyClientFilters() {
             var q = searchEnabled ? search.value.trim().toLowerCase() : '';
             var rules = sheetFilteringEnabled ? getActiveSheetRules() : [];
             var isOr = matchSelect.value === 'or';
 
             var activeCatFilters = getActiveCategoricalFilters();
 
-            filtered = allRows.filter(function(tr, rowIndex){
+            filtered = allRows.filter(function (tr, rowIndex) {
                 // 1. Group-aware categorical dropdowns: a row matches when it belongs to
                 //    the selected value's group (its own value, or blank cells beneath it).
                 for (var f = 0; f < activeCatFilters.length; f++) {
@@ -724,26 +724,26 @@
 
                 // Read cell text only when search or sheet rules need it, resolving blank
                 // continuation cells to their column group value so grouped rows stay together.
-                var cells = (q !== '' || rules.length > 0) ? Array.from(tr.children).map(function(td, colI){
+                var cells = (q !== '' || rules.length > 0) ? Array.from(tr.children).map(function (td, colI) {
                     var raw = normalizeGroupValue(textOf(td));
                     return raw !== '' ? raw : (getGroupKeys(colI)[rowIndex] || '');
                 }) : [];
 
                 // 2. Search text
                 if (q !== '') {
-                    var hasSearch = cells.some(function(c){ return c.toLowerCase().indexOf(q) !== -1; });
+                    var hasSearch = cells.some(function (c) { return c.toLowerCase().indexOf(q) !== -1; });
                     if (!hasSearch) return false;
                 }
 
                 // 3. Multi-condition sheet rules
                 if (rules.length > 0) {
-                    var ruleResults = rules.map(function(r){
+                    var ruleResults = rules.map(function (r) {
                         var cellStr = cells[r.col] || '';
                         var cellNum = parseFloat(cellStr.replace(/[^0-9.-]/g, ''));
                         var tVal = (r.val || '').toLowerCase();
                         var tNum = parseFloat(r.val);
 
-                        switch(r.op){
+                        switch (r.op) {
                             case 'equals': return cellStr.toLowerCase() === tVal;
                             case 'not_equals': return cellStr.toLowerCase() !== tVal;
                             case 'contains': return cellStr.toLowerCase().indexOf(tVal) !== -1;
@@ -773,7 +773,7 @@
 
             // Sorting (handles numbers, currency $, percentages %, time hh:mm, text)
             if (sortIndex >= 0) {
-                filtered.sort(function(a,b){
+                filtered.sort(function (a, b) {
                     var A = textOf(a.children[sortIndex]).toLowerCase();
                     var B = textOf(b.children[sortIndex]).toLowerCase();
 
@@ -791,7 +791,7 @@
             renderPage();
         }
 
-        function fetchAjaxFilters(){
+        function fetchAjaxFilters() {
             var payload = new FormData();
             payload.append('action', 'roxytable_filter_rows');
             payload.append('table_id', tableId);
@@ -803,13 +803,13 @@
             payload.append('sort_dir', sortDir === 1 ? 'asc' : 'desc');
             payload.append('rule_match', matchSelect.value);
 
-            catSelects.forEach(function(s){
+            catSelects.forEach(function (s) {
                 if (s.value !== '') {
                     payload.append('categorical[' + s.dataset.col + '][]', s.value);
                 }
             });
 
-            getActiveSheetRules().forEach(function(r, idx){
+            getActiveSheetRules().forEach(function (r, idx) {
                 payload.append('sheet_rules[' + idx + '][col]', r.col);
                 payload.append('sheet_rules[' + idx + '][op]', r.op);
                 payload.append('sheet_rules[' + idx + '][val]', r.val);
@@ -817,21 +817,21 @@
             });
 
             fetch(window.roxyTableData.ajax_url, { method: 'POST', body: payload })
-                .then(function(res){ return res.json(); })
-                .then(function(res){
+                .then(function (res) { return res.json(); })
+                .then(function (res) {
                     if (res.success && res.data) {
                         renderAjaxData(res.data);
                     }
                 })
-                .catch(function(err){ console.error('RoxyTable AJAX Error:', err); });
+                .catch(function (err) { console.error('RoxyTable AJAX Error:', err); });
         }
 
-        function renderAjaxData(respData){
+        function renderAjaxData(respData) {
             tbody.innerHTML = '';
             allRows = [];
-            (respData.rows || []).forEach(function(rObj){
+            (respData.rows || []).forEach(function (rObj) {
                 var tr = document.createElement('tr');
-                (rObj.cells || []).forEach(function(cellText, colI){
+                (rObj.cells || []).forEach(function (cellText, colI) {
                     var td = document.createElement('td');
                     td.style.padding = '8px';
                     var label = data.headers[colI] || '';
@@ -852,22 +852,22 @@
                 });
                 table.dispatchEvent(ajaxEvt);
                 embed.dispatchEvent(ajaxEvt);
-            } catch (e) {}
+            } catch (e) { }
         }
 
-        function renderPage(){
+        function renderPage() {
             tbody.innerHTML = '';
             var pageCount = paginationEnabled ? Math.max(1, Math.ceil(filtered.length / rowsPerPage)) : 1;
             currentPage = Math.min(currentPage, pageCount);
             var start = paginationEnabled ? (currentPage - 1) * rowsPerPage : 0;
             var visibleRows = paginationEnabled ? filtered.slice(start, start + rowsPerPage) : filtered;
-            visibleRows.forEach(function(r){ tbody.appendChild(r); });
+            visibleRows.forEach(function (r) { tbody.appendChild(r); });
             if (!filtered.length) tbody.appendChild(buildEmptyStateRow());
             applyColumnVisibility();
             renderPager();
         }
 
-        function renderPager(){
+        function renderPager() {
             pager.innerHTML = '';
             pager.style.display = paginationEnabled ? 'flex' : 'none';
             if (!paginationEnabled) return;
@@ -885,7 +885,7 @@
                 var previous = createControl('button', { type: 'button' });
                 previous.textContent = 'Previous';
                 previous.disabled = currentPage <= 1;
-                previous.addEventListener('click', function(){ currentPage--; renderPage(); });
+                previous.addEventListener('click', function () { currentPage--; renderPage(); });
                 pager.appendChild(previous);
 
                 var pageStatus = document.createElement('span');
@@ -895,42 +895,42 @@
                 var next = createControl('button', { type: 'button' });
                 next.textContent = 'Next';
                 next.disabled = currentPage >= pageCount;
-                next.addEventListener('click', function(){ currentPage++; renderPage(); });
+                next.addEventListener('click', function () { currentPage++; renderPage(); });
                 pager.appendChild(next);
             }
         }
 
-        function applyColumnVisibility(){
+        function applyColumnVisibility() {
             if (!visibilityEnabled) return;
             var headers = Array.from(table.querySelectorAll('thead th'));
-            headers.forEach(function(cell, idx){
+            headers.forEach(function (cell, idx) {
                 cell.style.display = !visibilityChecks[idx] || visibilityChecks[idx].checked ? '' : 'none';
             });
-            allRows.forEach(function(row){
-                Array.from(row.children).forEach(function(cell, idx){
+            allRows.forEach(function (row) {
+                Array.from(row.children).forEach(function (cell, idx) {
                     cell.style.display = !visibilityChecks[idx] || visibilityChecks[idx].checked ? '' : 'none';
                 });
             });
         }
 
-        function applySort(idx){
+        function applySort(idx) {
             if (sortIndex === idx) sortDir = -sortDir; else { sortIndex = idx; sortDir = 1; }
             applyFilters();
         }
 
         // Header sort handlers
-        if (sortingEnabled) Array.from(table.querySelectorAll('thead th')).forEach(function(th, idx){
+        if (sortingEnabled) Array.from(table.querySelectorAll('thead th')).forEach(function (th, idx) {
             th.style.cursor = 'pointer';
-            th.addEventListener('click', function(){ applySort(idx); });
+            th.addEventListener('click', function () { applySort(idx); });
         });
 
         // Search input
-        if (searchEnabled) search.addEventListener('input', function(){ triggerFilter(); });
+        if (searchEnabled) search.addEventListener('input', function () { triggerFilter(); });
 
         // Export CSV
-        if (exportEnabled) exportBtn.addEventListener('click', function(){
+        if (exportEnabled) exportBtn.addEventListener('click', function () {
             var headers = data.headers;
-            var rows = filtered.map(function(tr){ return Array.from(tr.children).map(textOf); });
+            var rows = filtered.map(function (tr) { return Array.from(tr.children).map(textOf); });
             downloadCSV((document.title || 'table') + '.csv', headers, rows);
         });
 
@@ -941,11 +941,11 @@
         executeCustomJs(embed, table, tableId, settings);
     }
 
-    function scanAndEnhanceTables(root){
+    function scanAndEnhanceTables(root) {
         var scope = root || document;
         if (scope === document) {
             var previewTable = document.getElementById('roxytable-preview-table');
-            if (previewTable){
+            if (previewTable) {
                 var pEmbed = previewTable.closest('.roxytable-embed') || previewTable.parentElement;
                 enhanceTable(pEmbed, previewTable);
             }
@@ -954,18 +954,18 @@
         var frontTables = scope.querySelectorAll
             ? scope.querySelectorAll('.roxytable-embed .roxytable-table, .roxytable-table, table.roxytable-preview-table')
             : [];
-        frontTables.forEach(function(table){
+        frontTables.forEach(function (table) {
             var tEmbed = table.closest('.roxytable-embed') || table.parentElement;
             enhanceTable(tEmbed, table);
         });
     }
 
-    function init(){
+    function init() {
         scanAndEnhanceTables(document);
 
         // Observe dynamically injected / AJAX-loaded tables on frontend pages
         if (!isWordPressAdmin() && typeof MutationObserver !== 'undefined' && document.body) {
-            var observer = new MutationObserver(function(mutations){
+            var observer = new MutationObserver(function (mutations) {
                 for (var i = 0; i < mutations.length; i++) {
                     var added = mutations[i].addedNodes;
                     for (var j = 0; j < added.length; j++) {

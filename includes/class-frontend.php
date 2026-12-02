@@ -207,6 +207,8 @@ class Frontend {
 		$watermark_url     = ! empty( $settings['watermark_url'] ) ? esc_url_raw( (string) $settings['watermark_url'] ) : '';
 		$watermark_opacity = isset( $settings['watermark_opacity'] ) ? floatval( $settings['watermark_opacity'] ) : 0.15;
 		$watermark_size    = ! empty( $settings['watermark_size'] ) ? sanitize_key( (string) $settings['watermark_size'] ) : 'contain';
+		$watermark_repeat  = ! empty( $settings['watermark_repeat'] ) ? sanitize_key( (string) $settings['watermark_repeat'] ) : 'no-repeat';
+		$repeat_css        = ( 'repeat' === $watermark_repeat ) ? 'repeat' : 'no-repeat';
 
 		$size_css = 'min(420px, 60%)';
 		if ( 'small' === $watermark_size ) {
@@ -230,7 +232,7 @@ class Frontend {
 			. ' style="max-width:100%;overflow-x:auto;">';
 
 		if ( $watermark_url ) {
-			$html .= '<div class="rt-watermark-overlay" style="background-image:url(\'' . esc_url( $watermark_url ) . '\');opacity:' . esc_attr( (string) $watermark_opacity ) . ';background-size:' . esc_attr( $size_css ) . ';" aria-hidden="true"></div>';
+			$html .= '<div class="rt-watermark-overlay" style="background-image:url(\'' . esc_url( $watermark_url ) . '\');opacity:' . esc_attr( (string) $watermark_opacity ) . ';background-size:' . esc_attr( $size_css ) . ';background-repeat:' . esc_attr( $repeat_css ) . ';" aria-hidden="true"></div>';
 		}
 
 		if ( ! empty( $settings['custom_css'] ) ) {
